@@ -346,19 +346,21 @@ class ShipmentsController extends Controller
     }
 
     /**
-     * Per account: its courier, packaging tiles, default packaging and the size each SPX preset fills in.
+     * Per account: its courier, packaging tiles, default packaging, the size each SPX preset fills in and the
+     * pickup schedule the form starts on.
      *
      * @param  Collection<int, CourierAccount>  $accounts
-     * @return array{couriers: array<string, string>, parcels: array<string, list<array{value: string, label: string, more: bool}>>, defaultParcels: array<string, ?string>, parcelSizes: array<string, array<string, array{label: string, length_cm: float, width_cm: float, height_cm: float}>>}
+     * @return array{couriers: array<string, string>, parcels: array<string, list<array{value: string, label: string, more: bool}>>, defaultParcels: array<string, ?string>, parcelSizes: array<string, array<string, array{label: string, length_cm: float, width_cm: float, height_cm: float}>>, defaultServices: array<string, ?string>}
      */
     private function courierFieldsFor(Collection $accounts): array
     {
-        $out = ['couriers' => [], 'parcels' => [], 'defaultParcels' => [], 'parcelSizes' => []];
+        $out = ['couriers' => [], 'parcels' => [], 'defaultParcels' => [], 'parcelSizes' => [], 'defaultServices' => []];
         foreach ($accounts as $account) {
             $out['couriers'][$account->public_id] = (string) $account->courier;
             $out['parcels'][$account->public_id] = CourierFormFields::parcelOptions($account);
             $out['defaultParcels'][$account->public_id] = CourierFormFields::defaultParcel($account);
             $out['parcelSizes'][$account->public_id] = CourierFormFields::presetSizes($account);
+            $out['defaultServices'][$account->public_id] = CourierFormFields::defaultService($account);
         }
 
         return $out;

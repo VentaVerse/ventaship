@@ -52,6 +52,7 @@ class ShipmentPickupAndCustomerTest extends TestCase
         return array_replace_recursive([
             'form_token' => $this->token(),
             'account_id' => $this->account->public_id,
+            'service' => 'standard',
             'recipient' => ['first_name' => 'Juan', 'last_name' => 'Dela Cruz', 'phone' => '0917 123 4567',
                 'address_1' => '1 Rizal St', 'barangay' => 'Poblacion', 'city' => 'Makati', 'state' => 'Metro Manila', 'postcode' => '1210'],
             'item' => 'Blue Tee',

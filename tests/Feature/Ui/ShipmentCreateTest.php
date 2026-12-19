@@ -57,7 +57,7 @@ class ShipmentCreateTest extends TestCase
         return array_replace_recursive([
             'form_token' => $token ?? $this->token(),
             'account_id' => $this->account->public_id,
-            'service' => '',
+            'service' => 'standard',
             'client_reference' => '',
             'recipient' => ['first_name' => 'Juan', 'last_name' => 'Dela Cruz', 'phone' => '0917 123 4567', 'email' => '',
                 'address_1' => '1 Rizal St', 'address_2' => '', 'barangay' => 'Poblacion', 'city' => 'Makati', 'state' => 'Metro Manila', 'postcode' => '1210'],

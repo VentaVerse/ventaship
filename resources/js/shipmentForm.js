@@ -146,7 +146,7 @@ export function shipmentForm(config) {
         init() {
             this.$watch('account', () => {
                 if (!this.serviceOptions.some((o) => o.value === this.service)) {
-                    this.service = '';
+                    this.service = config.defaultServices?.[this.account] ?? '';
                 }
                 this.slotSeq++;
                 Object.assign(this, courierReset(this.courier, {

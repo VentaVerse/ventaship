@@ -829,17 +829,16 @@ class QuadXFulfillment implements Courier, ProvidesPublicTrackingUrl, ReportsShi
                 'label'   => 'Default schedule',
                 'type'    => 'select',
                 'options' => $this->getServiceTypes(),
-                // Not "pre-selected on the booking form": that form asks
-                // every time and pre-selects nothing. This is the fallback for a booking that arrives
-                // without a schedule, which is the ERP API's path.
-                'help'    => 'Used when a booking arrives without one, such as from the ERP API. The booking form asks every time.',
+                // Pre-selected on the booking form (nothing is when unset), and the fallback for a
+                // booking that arrives without a schedule, which is the ERP API's path.
+                'help'    => 'Pre-selected when booking, and used when a booking arrives without one, such as from the ERP API.',
             ],
             [
                 'key'     => 'quadx_default_parcel',
                 'label'   => 'Default parcel',
                 'type'    => 'select',
                 'options' => $this->getParcelOptions(),
-                'help'    => 'Used when a booking arrives without one, such as from the ERP API. The booking form asks every time.',
+                'help'    => 'Pre-selected when booking, and used when a booking arrives without one, such as from the ERP API.',
             ],
         ];
     }

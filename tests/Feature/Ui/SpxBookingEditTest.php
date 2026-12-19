@@ -132,7 +132,7 @@ class SpxBookingEditTest extends TestCase
         }
         $this->assertStringNotContainsString('name="pickup_slot"', $html, 'a drop-off has no pickup time');
         $this->assertStringNotContainsString('name="payment[method]"', $html);
-        $this->assertMatchesRegularExpression('#<dt>Handover</dt><dd>Drop off</dd>.*<dt>Shipping fee</dt><dd>Receiver pays</dd>.*<dt>COD</dt><dd>₱1,250.00</dd>.*<dt>Insurance</dt><dd>No</dd>#s', $html);
+        $this->assertMatchesRegularExpression('#<dt>Handover</dt><dd>Drop off</dd>.*<dt>Shipping fee</dt><dd>Paid by receiver</dd>.*<dt>COD</dt><dd>₱1,250.00</dd>.*<dt>Insurance</dt><dd>No</dd>#s', $html);
         $this->assertStringContainsString('Save changes', $html);
     }
 

@@ -36,7 +36,7 @@ const spx = {
     showSize: true,
     cod: true,
     total: '₱1,250.00',
-    payerLabel: 'I pay',
+    payerLabel: 'Paid on pickup',
 };
 
 test('the summary for an SPX pickup with COD', () => {
@@ -46,7 +46,7 @@ test('the summary for an SPX pickup with COD', () => {
         ['To', 'Juan Dela Cruz · Makati, Metro Manila'],
         ['Parcel', 'Small · 1 kg · 25 × 20 × 10 cm'],
         ['COD', '₱1,250.00'],
-        ['Shipping fee', 'I pay'],
+        ['Shipping fee', 'Paid on pickup'],
     ]);
 });
 

@@ -29,8 +29,8 @@ final class CourierFormFields
 
     /** Who pays shipping, per courier, the first being the default. LBC always charges the account. */
     public const SHIPPING_PAYMENT = [
-        'quadx' => ['cash' => 'Cash at pickup', 'net_off' => 'Deduct from remittance'],
-        'spx' => ['sender_pay' => 'I pay', 'receiver_pay' => 'Receiver pays'],
+        'quadx' => ['cash' => 'Paid on pickup', 'net_off' => 'Deduct from remittance'],
+        'spx' => ['sender_pay' => 'Paid on pickup', 'receiver_pay' => 'Paid by receiver'],
     ];
 
     /** SPX handover choices, in the order shown. */
@@ -119,6 +119,21 @@ final class CourierFormFields
         $value = $key === null ? null : AccountSettings::for($account)->read($key);
 
         return $value !== null && in_array($value, self::parcelValues($account), true) ? $value : null;
+    }
+
+    /**
+     * The pickup schedule the booking form starts on: the account's Default schedule when it is set and still
+     * offered, else null (nothing chosen). Always null for couriers that do not ask.
+     */
+    public static function defaultService(CourierAccount $account): ?string
+    {
+        if ($account->courier !== 'quadx') {
+            return null;
+        }
+        $values = array_map(fn (array $s) => (string) $s['value'], CourierRegistry::for($account)->getServiceTypes());
+        $value = AccountSettings::for($account)->read('quadx_default_service');
+
+        return $value !== null && in_array($value, $values, true) ? $value : null;
     }
 
     /** The default for who pays shipping, or null when the courier does not ask. */

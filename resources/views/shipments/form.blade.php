@@ -91,9 +91,9 @@
         'note' => $str('note'),
     ];
     $config = [
-        'services' => $services, 'account' => $accountId, 'service' => (string) $v('service'), 'names' => $names,
+        'services' => $services, 'account' => $accountId, 'service' => $str('service') ?: (string) ($fields['defaultServices'][$accountId] ?? ''), 'names' => $names,
         'item' => $item, 'value' => $valueRaw, 'method' => $method, 'insure' => $insure,
-        'couriers' => $fields['couriers'], 'defaultParcels' => $fields['defaultParcels'], 'parcelSizes' => $fields['parcelSizes'], 'firstDate' => $dateValues[0] ?? '',
+        'couriers' => $fields['couriers'], 'defaultParcels' => $fields['defaultParcels'], 'defaultServices' => $fields['defaultServices'], 'parcelSizes' => $fields['parcelSizes'], 'firstDate' => $dateValues[0] ?? '',
         'slotsUrl' => route('shipments.options.spx-slots'), 'courier' => $courierState,
         'pickupId' => $pickupId, 'pickups' => collect($pickups)->mapWithKeys(fn ($o) => [$o['id'] => $o['pickup']])->all(),
         'checkUrl' => $editing ? route('shipments.check-edit', $shipment->public_id) : route('shipments.check'),
@@ -164,7 +164,10 @@
             <div class="sh-grid" x-show="serviceOptions.length > 0" @if(($services[$accountId] ?? []) === []) x-cloak @endif>
                 <x-ui.field label="Service" name="service">
                     <x-ui.select id="f-service" name="service" x-model="service">
-                        <option value="">Default</option>
+                        {{-- Only while nothing is chosen: once a schedule is picked it cannot be unpicked. --}}
+                        <template x-if="service === ''">
+                            <option value="" disabled selected>Select</option>
+                        </template>
                         <template x-for="o in serviceOptions" :key="o.value">
                             <option :value="o.value" x-text="o.label" :selected="o.value === service"></option>
                         </template>
@@ -337,7 +340,7 @@
                 </x-ui.field>
             </div>
             <div class="sh-seg{{ $errors->has('payment.method') ? ' is-invalid' : '' }}" role="radiogroup" aria-labelledby="sec-payment" {!! $groupError('payment.method', 'f-payment-method-error') !!}>
-                @foreach(['cod' => 'COD', 'prepaid' => 'Prepaid'] as $value => $label)
+                @foreach(['prepaid' => 'Prepaid', 'cod' => 'COD'] as $value => $label)
                     <label class="sh-seg__opt">
                         <input type="radio" class="sh-seg__input" name="payment[method]" value="{{ $value }}" x-model="method" @checked($method === $value)>
                         <span class="sh-seg__tick" aria-hidden="true"><x-ui.icon name="check" size="14" /></span>

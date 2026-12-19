@@ -158,6 +158,8 @@ class ShipmentFormRequest extends FormRequest
 
         if ($courier !== 'quadx') {
             unset($input['service']);
+        } elseif (self::blank($input['service'] ?? null) && $this->courierAccount !== null) {
+            $input['service'] = CourierFormFields::defaultService($this->courierAccount);
         }
         if (! in_array($courier, ['quadx', 'spx'], true)) {
             unset($input['note']);
@@ -296,7 +298,7 @@ class ShipmentFormRequest extends FormRequest
             'total' => ['nullable', ...$this->money(), 'gt:0'],
             'account_id' => ['required', 'string', 'max:30'],
             'client_reference' => ['nullable', 'string', 'max:64', 'regex:/^[^\x00-\x1F\x7F]+$/u'],
-            'service' => ['nullable', 'string', 'max:64'],
+            'service' => [$this->courier() === 'quadx' ? 'required' : 'nullable', 'string', 'max:64'],
             'insure' => ['boolean'],
             'payment.insure' => ['boolean'],
             'item' => ['required', 'string', 'max:255'],
@@ -396,6 +398,7 @@ class ShipmentFormRequest extends FormRequest
             'parcel.type.in' => 'Choose the packaging.',
             'pickup_slot.required_if' => 'Choose a time.',
             'pickup_date.required' => 'Choose a date.',
+            'service.required' => 'Choose a schedule.',
             'pickup_date.in' => 'Choose a date.',
         ];
 

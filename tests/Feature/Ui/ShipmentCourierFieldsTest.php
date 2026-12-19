@@ -59,7 +59,7 @@ class ShipmentCourierFieldsTest extends TestCase
     private function form(string $courier, array $over = []): array
     {
         $own = match ($courier) {
-            'quadx' => ['parcel' => ['type' => 'box'], 'payment' => ['shipping_payment' => 'cash']],
+            'quadx' => ['parcel' => ['type' => 'box'], 'payment' => ['shipping_payment' => 'cash'], 'service' => 'standard'],
             'spx' => ['parcel' => ['type' => 'small', 'weight_kg' => '1.2', 'length_cm' => '25', 'width_cm' => '20', 'height_cm' => '10', 'category' => 'General merchandise'],
                 'payment' => ['shipping_payment' => 'sender_pay'], 'handover' => 'dropoff'],
             'lbc' => ['parcel' => ['type' => '45', 'weight_kg' => '1.2'], 'pickup_date' => $this->lbcDates()[0]],
@@ -126,7 +126,7 @@ class ShipmentCourierFieldsTest extends TestCase
         $this->assertStringContainsString('name="payment[shipping_payment]"', $html);
         $this->assertStringContainsString('name="pickup_date"', $html);
         $this->assertStringContainsString('name="note"', $html);
-        foreach (['Cash at pickup', 'Deduct from remittance', 'I pay', 'Receiver pays', 'Drop off', 'Pick up', 'Pickup time', 'Delivery note', 'Item category'] as $text) {
+        foreach (['Paid on pickup', 'Deduct from remittance', 'Paid by receiver', 'Drop off', 'Pick up', 'Pickup time', 'Delivery note', 'Item category'] as $text) {
             $this->assertStringContainsString($text, $html, $text);
         }
         $this->assertStringNotContainsString('Load times', $html);
@@ -235,6 +235,31 @@ class ShipmentCourierFieldsTest extends TestCase
         $this->post('/shipments', $this->form('quadx', ['payment' => ['shipping_payment' => 'net_off']]))->assertSessionHasNoErrors();
         $this->assertSame('net_off', $this->latest()->options['shipping_payment']);
         $this->post('/shipments', $this->form('quadx', ['payment' => ['shipping_payment' => 'sender_pay']]))->assertSessionHasErrors('payment.shipping_payment');
+    }
+
+    public function test_quadx_schedule_starts_on_the_default_schedule_or_nothing(): void
+    {
+        CourierRegistry::clearFakes();
+        $this->accounts(fake: false);
+        $quadx = $this->accounts['quadx'];
+
+        $this->assertNull(CourierFormFields::defaultService($quadx), 'unset: nothing chosen');
+        $this->assertNull(CourierFormFields::defaultService($this->accounts['spx']));
+        $this->get('/shipments/new')->assertOk()->assertDontSee('<option value="">Default</option>', false);
+
+        AccountSettings::for($quadx)->write('quadx_default_service', 'next_day');
+        $this->assertSame('next_day', CourierFormFields::defaultService($quadx));
+    }
+
+    public function test_quadx_form_posted_without_a_schedule_books_the_default_or_asks(): void
+    {
+        $this->accounts();
+
+        $this->post('/shipments', $this->form('quadx', ['service' => '']))->assertSessionHasErrors(['service' => 'Choose a schedule.']);
+
+        AccountSettings::for($this->accounts['quadx'])->write('quadx_default_service', 'standard');
+        $this->post('/shipments', $this->form('quadx', ['service' => '']))->assertSessionHasNoErrors();
+        $this->assertSame('standard', $this->latest()->service);
     }
 
     public function test_other_courier_fields_ignored(): void
