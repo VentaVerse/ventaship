@@ -19,6 +19,7 @@
 - Bookings no longer wait for the queue: Ventaship books with the courier right after answering POST /shipments, so the result reaches the store by webhook within seconds, even with no queue worker running. With ?wait=N it books before answering. The queued job stays as a backup and can never book twice.
 - SPX pouch sizes (Small, Medium, Large) now book with the size's saved weight as well as its dimensions, so no real weight is needed and the weight field only shows for own packaging. Connected stores can send just `parcel.type`.
 - Cancel no longer shows once the courier can't cancel any more: QuadX from Pickup rider found, SPX from In Transit (2001). A cancel the courier refuses as too late keeps its reason but no longer marks the shipment Needs action.
+- Passwords need at least 8 characters instead of 12.
 
 ### Bug fixes
 

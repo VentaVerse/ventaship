@@ -27,7 +27,7 @@ class UpdatePasswordRequest extends FormRequest
     {
         return [
             'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:12', 'max:255', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
         ];
     }
 
@@ -39,7 +39,7 @@ class UpdatePasswordRequest extends FormRequest
             'current_password.string' => 'Current password is wrong.',
             'password.required' => 'Required.',
             'password.string' => 'Required.',
-            'password.min' => 'At least 12 characters.',
+            'password.min' => 'At least 8 characters.',
             'password.max' => 'Too long.',
             'password.confirmed' => "Passwords don't match.",
         ];

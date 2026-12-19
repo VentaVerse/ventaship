@@ -137,7 +137,7 @@ class AccountPageTest extends TestCase
         $base = ['current_password' => 'correct-horse-battery'];
 
         $this->actingAs($admin)->put('/account/password', $base + ['password' => 'short', 'password_confirmation' => 'short'])
-            ->assertSessionHasErrors(['password' => 'At least 12 characters.'], null, 'password');
+            ->assertSessionHasErrors(['password' => 'At least 8 characters.'], null, 'password');
         $this->actingAs($admin)->put('/account/password', $base + ['password' => 'a-brand-new-passphrase', 'password_confirmation' => 'different-passphrase'])
             ->assertSessionHasErrors(['password' => "Passwords don't match."], null, 'password');
         $this->actingAs($admin)->put('/account/password', ['password' => 'a-brand-new-passphrase', 'password_confirmation' => 'a-brand-new-passphrase'])

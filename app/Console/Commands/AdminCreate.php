@@ -14,7 +14,7 @@ class AdminCreate extends Command
 
     protected $description = 'Create an admin, or with --reset set a new password for one (audited)';
 
-    private const MIN_PASSWORD = 12;
+    private const MIN_PASSWORD = 8;
 
     public function handle(): int
     {

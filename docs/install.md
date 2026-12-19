@@ -65,7 +65,7 @@ php artisan migrate --force
 php artisan ventaship:admin you@yourshop.com --username=admin
 ```
 
-It asks for a password twice (at least 12 characters). There is no default login.
+It asks for a password twice (at least 8 characters). There is no default login.
 
 Forgot it later? Run the same command with `--reset`.
 
