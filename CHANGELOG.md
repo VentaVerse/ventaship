@@ -12,6 +12,10 @@
 - Who pays shipping reads Paid on pickup, Paid by receiver and Deduct from remittance.
 - Add shipment runs in one order for every courier: Courier, Customer, Order (item, value, payment, reference), Parcel, Handover (pickup address, then how and when, including the QuadX schedule) and Shipping fee (who pays, delivery note).
 
+### Bug fixes
+
+- Add shipment with SPX no longer scrolls sideways: a hidden label beside the Pick up / Drop off choice made the page wider than the screen.
+
 ## 1.5.0 (2026-12-20)
 
 ### New features

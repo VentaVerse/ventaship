@@ -257,7 +257,9 @@
         gap: 8px;
     }
 
-    .sh-fs--group > legend {
+    /* Visible group labels only: a screen-reader-only legend (.x-sr) given width 100% here became an invisible
+       full-width box beside the form and widened the page (SPX's Handover). */
+    .sh-fs--group > legend:not(.x-sr) {
         float: left;
         width: 100%;
         margin-bottom: 8px;
