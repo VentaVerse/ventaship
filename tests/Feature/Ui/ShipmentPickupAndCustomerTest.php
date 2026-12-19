@@ -114,7 +114,7 @@ class ShipmentPickupAndCustomerTest extends TestCase
 
         $this->assertStringNotContainsString('name="pickup[', $html);
         $this->assertStringNotContainsString('Sender', $html);
-        $this->assertStringContainsString('id="sec-pickup"', $html);
+        $this->assertStringContainsString('id="sec-handover"', $html);
         $this->assertMatchesRegularExpression('/type="radio"[^>]*name="pickup_address_id" value="'.$main->public_id.'"[^>]*checked/', $html);
         $this->assertMatchesRegularExpression('/type="radio"[^>]*name="pickup_address_id" value="'.$qc->public_id.'"/', $html);
         $this->assertDoesNotMatchRegularExpression('/value="'.$qc->public_id.'"[^>]*checked/', $html);

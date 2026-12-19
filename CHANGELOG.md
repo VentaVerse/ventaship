@@ -5,9 +5,10 @@
 ### Updates
 
 - SPX Add shipment now starts on Pick up, listed first, and "Drop off myself" is now "Drop off".
-- QuadX pickup schedule on Add shipment has no Default choice any more: it starts on the account's Default schedule, or on nothing until one is chosen when none is set.
+- QuadX pickup schedule on Add shipment is now cards like Packaging, with no Default choice: the account's Default schedule is ticked, or nothing until one is chosen when none is set.
 - Prepaid is listed before COD.
 - Who pays shipping reads Paid on pickup, Paid by receiver and Deduct from remittance.
+- Add shipment runs in one order for every courier: Courier, Customer, Order (item, value, payment, reference), Parcel, Handover (pickup address, then how and when, including the QuadX schedule) and Shipping fee (who pays, delivery note).
 
 ## 1.5.0 (2026-12-20)
 

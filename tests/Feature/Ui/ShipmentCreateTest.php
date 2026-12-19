@@ -75,7 +75,7 @@ class ShipmentCreateTest extends TestCase
         CourierAccount::factory()->create(['courier' => 'spx', 'label' => 'Second', 'status' => 'disabled']);
 
         $this->get('/shipments/new')->assertOk()
-            ->assertSeeText(['Add shipment', 'Courier', 'Pickup', 'Customer', 'Item', 'Parcel', 'Payment', 'Order reference', 'QuadX', 'Item', 'Book shipment'])
+            ->assertSeeText(['Add shipment', 'Courier', 'Customer', 'Order', 'Item', 'Reference', 'Parcel', 'Handover', 'Shipping fee', 'QuadX', 'Book shipment'])
             ->assertSeeText(['Venta Warehouse', '5 Shaw Blvd'])
             ->assertSee('role="radiogroup"', false)
             ->assertDontSeeText('Second');

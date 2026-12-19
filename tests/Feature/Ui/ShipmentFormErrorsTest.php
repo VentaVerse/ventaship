@@ -262,14 +262,19 @@ class ShipmentFormErrorsTest extends TestCase
         $this->assertLabelsMatch($this->get(route('shipments.edit', $s->public_id))->assertOk()->getContent(), 'edit');
     }
 
-    public function test_sections_run_courier_pickup_customer_parcel_payment_reference(): void
+    public function test_sections_run_courier_customer_order_parcel_handover_shipping_fee(): void
     {
         $html = $this->get('/shipments/new')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/id="sec-courier".*id="sec-pickup".*id="sec-customer".*id="sec-parcel".*id="sec-payment".*id="sec-reference"/s', $html);
-        // Item, Packaging and the delivery note are in Parcel; the note left Customer.
-        $parcel = substr($html, strpos($html, 'id="sec-parcel"'), strpos($html, 'id="sec-payment"') - strpos($html, 'id="sec-parcel"'));
-        $this->assertMatchesRegularExpression('/id="f-item".*Packaging.*id="f-note"/s', $parcel);
+        $this->assertMatchesRegularExpression('/id="sec-courier".*id="sec-customer".*id="sec-order".*id="sec-parcel".*id="sec-handover".*id="sec-fee"/s', $html);
+        $between = fn (string $from, string $to) => substr($html, strpos($html, 'id="'.$from.'"'), strpos($html, 'id="'.$to.'"') - strpos($html, 'id="'.$from.'"'));
+        // Order: the sale, the same for every courier.
+        $this->assertMatchesRegularExpression('/id="f-item".*id="f-value".*Prepaid.*COD.*id="f-client-reference"/s', $between('sec-order', 'sec-parcel'));
+        // Handover: where, how, when.
+        $this->assertMatchesRegularExpression('/(name="pickup_address_id"|Add pickup address).*name="handover".*name="service".*id="f-pickup-date"/s', $between('sec-handover', 'sec-fee'));
+        // Shipping fee: who pays and the delivery note.
+        $this->assertMatchesRegularExpression('/Who pays shipping.*id="f-note"/s', $between('sec-fee', 'sec-summary'));
+        $this->assertStringNotContainsString('name="service"', $between('sec-courier', 'sec-customer'));
         $customer = substr($html, strpos($html, 'id="sec-customer"'), strpos($html, 'id="sec-parcel"') - strpos($html, 'id="sec-customer"'));
         $this->assertStringNotContainsString('id="f-note"', $customer);
         // No headingless panel is left.
@@ -305,7 +310,7 @@ class ShipmentFormErrorsTest extends TestCase
         $html = $this->failedForm(['recipient' => ['first_name' => 'Juan', 'last_name' => 'Dela Cruz', 'city' => 'Makati', 'state' => 'Metro Manila'], 'parcel' => ['type' => 'box']]);
         $summary = substr($html, strpos($html, 'id="sec-summary"'));
 
-        $this->assertMatchesRegularExpression('#<dt>Courier</dt>.*<dt>To</dt>.*<dt>Item</dt>.*<dt>Packaging</dt>.*<dt>Value</dt>.*<dt>Payment</dt>.*<dt>Insured</dt>#s', $summary);
+        $this->assertMatchesRegularExpression('#<dt>Courier</dt>.*<dt>To</dt>.*<dt>Item</dt>.*<dt>Value</dt>.*<dt>Payment</dt>.*<dt>Insured</dt>.*<dt>Packaging</dt>#s', $summary);
         $this->assertStringNotContainsString('<dt>Total</dt>', $summary);
         $this->assertMatchesRegularExpression('#x-text="toName">Juan Dela Cruz</span>#', $summary);
         $this->assertMatchesRegularExpression('#x-text="toPlace"[^>]*>Makati, Metro Manila</small>#', $summary);

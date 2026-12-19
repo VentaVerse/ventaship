@@ -161,53 +161,6 @@
                 @endforeach
             </div>
             <x-ui.field-error name="account_id" />
-            <div class="sh-grid" x-show="serviceOptions.length > 0" @if(($services[$accountId] ?? []) === []) x-cloak @endif>
-                <x-ui.field label="Service" name="service">
-                    <x-ui.select id="f-service" name="service" x-model="service">
-                        {{-- Only while nothing is chosen: once a schedule is picked it cannot be unpicked. --}}
-                        <template x-if="service === ''">
-                            <option value="" disabled selected>Select</option>
-                        </template>
-                        <template x-for="o in serviceOptions" :key="o.value">
-                            <option :value="o.value" x-text="o.label" :selected="o.value === service"></option>
-                        </template>
-                    </x-ui.select>
-                </x-ui.field>
-            </div>
-        </section>
-
-        <section class="x-panel sh-sec" aria-labelledby="sec-pickup">
-            <div class="sh-sec__head">
-                <h2 class="st-h" id="sec-pickup">Pickup</h2>
-                @if(count($pickups) > 1)
-                    <x-ui.button size="sm" aria-controls="sh-pickups" ::aria-expanded="pickupOpen ? 'true' : 'false'" x-on:click="pickupOpen = !pickupOpen">
-                        <span x-text="pickupOpen ? 'Done' : 'Change'">Change</span>
-                    </x-ui.button>
-                @endif
-            </div>
-            @if($pickups === [])
-                <div>
-                    <x-ui.button :href="route('addresses.pickup.create')"><x-ui.icon name="plus" size="14" /> Add pickup address</x-ui.button>
-                </div>
-            @else
-                <fieldset class="sh-fs sh-pickups{{ $pickupErrorKey !== null ? ' is-invalid' : '' }}" id="sh-pickups" x-bind:class="pickupOpen && 'is-open'" {!! $pickupErrorKey !== null ? 'aria-invalid="true" aria-describedby="f-pickup-error"' : '' !!}>
-                    <legend class="x-sr">Pickup address</legend>
-                    @foreach($pickups as $o)
-                        @php($on = $o['id'] === $pickupId)
-                        <label class="sh-addr" x-show="pickupOpen || pickupId === @js($o['id'])" @unless($on) x-cloak @endunless>
-                            <input type="radio" class="sh-addr__input" name="pickup_address_id" value="{{ $o['id'] }}" x-model="pickupId" @checked($on)>
-                            <span class="sh-addr__text">
-                                <span class="sh-addr__name">{{ $o['label'] }}@if($o['default']) <x-ui.badge tone="good">Default</x-ui.badge>@endif</span>
-                                <span class="sh-addr__line">{{ collect([$text($o['pickup']['contact_name'] ?? ''), $phone($o['pickup']['contact_phone'] ?? '')])->filter()->implode(' · ') }}</span>
-                                <span class="sh-addr__line">{{ $addressLine($o['pickup']) }}</span>
-                            </span>
-                        </label>
-                    @endforeach
-                </fieldset>
-            @endif
-            @if($pickupErrorKey !== null)
-                <x-ui.field-error :name="$pickupErrorKey" id="f-pickup-error" />
-            @endif
         </section>
 
         <section class="x-panel sh-sec" aria-labelledby="sec-customer">
@@ -263,11 +216,53 @@
             </div>
         </section>
 
-        <section class="x-panel sh-sec" aria-labelledby="sec-parcel">
-            <h2 class="st-h" id="sec-parcel">Parcel</h2>
+        <section class="x-panel sh-sec" aria-labelledby="sec-order">
+            <h2 class="st-h" id="sec-order">Order</h2>
             <x-ui.field label="Item" name="item" :required="true">
                 <x-ui.input type="text" id="f-item" name="item" value="{{ $item }}" x-model="item" maxlength="255" required autocomplete="off" />
             </x-ui.field>
+            <div class="sh-grid">
+                <x-ui.field label="Value (₱)" name="value" :required="true">
+                    <x-ui.input type="text" inputmode="decimal" id="f-value" name="value" value="{{ $valueRaw }}" x-model="value" required autocomplete="off" />
+                </x-ui.field>
+            </div>
+            <div class="sh-seg{{ $errors->has('payment.method') ? ' is-invalid' : '' }}" role="radiogroup" aria-labelledby="sec-order" {!! $groupError('payment.method', 'f-payment-method-error') !!}>
+                @foreach(['prepaid' => 'Prepaid', 'cod' => 'COD'] as $value => $label)
+                    <label class="sh-seg__opt">
+                        <input type="radio" class="sh-seg__input" name="payment[method]" value="{{ $value }}" x-model="method" @checked($method === $value)>
+                        <span class="sh-seg__tick" aria-hidden="true"><x-ui.icon name="check" size="14" /></span>
+                        <span>{{ $label }}</span>
+                    </label>
+                @endforeach
+            </div>
+            <x-ui.field-error name="payment.method" />
+            <dl class="sh-derived" x-show="method === 'cod'" @if($method !== 'cod') x-cloak @endif>
+                <div class="sh-derived__row">
+                    <dt>Collect on delivery</dt>
+                    <dd class="sh-num" x-text="total">{{ $total }}</dd>
+                </div>
+            </dl>
+            <label class="sh-check">
+                <input type="hidden" name="insure" value="0">
+                <input type="checkbox" name="insure" value="1" x-model="insure" @checked($insure)>
+                <span>Insure</span>
+            </label>
+            <dl class="sh-derived" x-show="insure" @if(! $insure) x-cloak @endif>
+                <div class="sh-derived__row">
+                    <dt>Declared value</dt>
+                    <dd class="sh-num" x-text="total">{{ $total }}</dd>
+                </div>
+            </dl>
+            <x-ui.field-error name="payment.declared_value" />
+            <div class="sh-grid">
+                <x-ui.field label="Reference" name="client_reference">
+                    <x-ui.input id="f-client-reference" name="client_reference" class="x-mono" value="{{ $v('client_reference') }}" maxlength="64" autocomplete="off" />
+                </x-ui.field>
+            </div>
+        </section>
+
+        <section class="x-panel sh-sec" aria-labelledby="sec-parcel">
+            <h2 class="st-h" id="sec-parcel">Parcel</h2>
             @foreach($fields['parcels'] as $acct => $options)
                 @php($here = $acct === $accountId)
                 <fieldset class="sh-fs sh-fs--group{{ $errors->has('parcel.type') ? ' is-invalid' : '' }}" x-show="account === @js($acct)" :disabled="account !== @js($acct)" {{ $off($here) }} {!! $groupError('parcel.type', 'f-parcel-type-error') !!}>
@@ -325,67 +320,40 @@
                     </div>
                 @endforeach
             </fieldset>
-            <fieldset class="sh-fs" x-show="show.note" :disabled="!show.note" {{ $off($show['note']) }}>
-                <x-ui.field label="Delivery note" name="note">
-                    <x-ui.textarea class="sh-note" id="f-note" name="note" rows="2" :maxlength="CourierFormFields::NOTE_MAX" x-model="note" autocomplete="off" :value="$courierState['note']" />
-                </x-ui.field>
-            </fieldset>
         </section>
 
-        <section class="x-panel sh-sec" aria-labelledby="sec-payment">
-            <h2 class="st-h" id="sec-payment">Payment</h2>
-            <div class="sh-grid">
-                <x-ui.field label="Value (₱)" name="value" :required="true">
-                    <x-ui.input type="text" inputmode="decimal" id="f-value" name="value" value="{{ $valueRaw }}" x-model="value" required autocomplete="off" />
-                </x-ui.field>
-            </div>
-            <div class="sh-seg{{ $errors->has('payment.method') ? ' is-invalid' : '' }}" role="radiogroup" aria-labelledby="sec-payment" {!! $groupError('payment.method', 'f-payment-method-error') !!}>
-                @foreach(['prepaid' => 'Prepaid', 'cod' => 'COD'] as $value => $label)
-                    <label class="sh-seg__opt">
-                        <input type="radio" class="sh-seg__input" name="payment[method]" value="{{ $value }}" x-model="method" @checked($method === $value)>
-                        <span class="sh-seg__tick" aria-hidden="true"><x-ui.icon name="check" size="14" /></span>
-                        <span>{{ $label }}</span>
-                    </label>
-                @endforeach
-            </div>
-            <x-ui.field-error name="payment.method" />
-            <dl class="sh-derived" x-show="method === 'cod'" @if($method !== 'cod') x-cloak @endif>
-                <div class="sh-derived__row">
-                    <dt>Collect on delivery</dt>
-                    <dd class="sh-num" x-text="total">{{ $total }}</dd>
-                </div>
-            </dl>
-            <label class="sh-check">
-                <input type="hidden" name="insure" value="0">
-                <input type="checkbox" name="insure" value="1" x-model="insure" @checked($insure)>
-                <span>Insure</span>
-            </label>
-            <dl class="sh-derived" x-show="insure" @if(! $insure) x-cloak @endif>
-                <div class="sh-derived__row">
-                    <dt>Declared value</dt>
-                    <dd class="sh-num" x-text="total">{{ $total }}</dd>
-                </div>
-            </dl>
-            <x-ui.field-error name="payment.declared_value" />
-            @foreach(CourierFormFields::SHIPPING_PAYMENT as $payer => $choices)
-                <fieldset class="sh-fs sh-fs--group" x-show="courier === '{{ $payer }}'" :disabled="courier !== '{{ $payer }}'" {{ $off($courier === $payer) }}>
-                    <legend class="fm-label">Who pays shipping</legend>
-                    <div class="sh-seg{{ $errors->has('payment.shipping_payment') ? ' is-invalid' : '' }}" {!! $groupError('payment.shipping_payment', 'f-payment-shipping-payment-error') !!}>
-                        @foreach($choices as $value => $label)
-                            <label class="sh-seg__opt">
-                                <input type="radio" class="sh-seg__input" name="payment[shipping_payment]" value="{{ $value }}" x-model="shippingPayment" @checked($courier === $payer && $courierState['shippingPayment'] === $value)>
-                                <span class="sh-seg__tick" aria-hidden="true"><x-ui.icon name="check" size="14" /></span>
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </fieldset>
-            @endforeach
-            <x-ui.field-error name="payment.shipping_payment" />
-        </section>
-
-        <section class="x-panel sh-sec" aria-labelledby="sec-handover" x-show="show.handover || show.pickupDate" {{ $show['handover'] || $show['pickupDate'] ? '' : 'x-cloak' }}>
+        <section class="x-panel sh-sec" aria-labelledby="sec-handover">
             <h2 class="st-h" id="sec-handover">Handover</h2>
+            <div class="sh-sec__head">
+                <span class="fm-label" id="f-pickup-label">Pickup address</span>
+                @if(count($pickups) > 1)
+                    <x-ui.button size="sm" aria-controls="sh-pickups" ::aria-expanded="pickupOpen ? 'true' : 'false'" x-on:click="pickupOpen = !pickupOpen">
+                        <span x-text="pickupOpen ? 'Done' : 'Change'">Change</span>
+                    </x-ui.button>
+                @endif
+            </div>
+            @if($pickups === [])
+                <div>
+                    <x-ui.button :href="route('addresses.pickup.create')"><x-ui.icon name="plus" size="14" /> Add pickup address</x-ui.button>
+                </div>
+            @else
+                <fieldset class="sh-fs sh-pickups{{ $pickupErrorKey !== null ? ' is-invalid' : '' }}" id="sh-pickups" aria-labelledby="f-pickup-label" x-bind:class="pickupOpen && 'is-open'" {!! $pickupErrorKey !== null ? 'aria-invalid="true" aria-describedby="f-pickup-error"' : '' !!}>
+                    @foreach($pickups as $o)
+                        @php($on = $o['id'] === $pickupId)
+                        <label class="sh-addr" x-show="pickupOpen || pickupId === @js($o['id'])" @unless($on) x-cloak @endunless>
+                            <input type="radio" class="sh-addr__input" name="pickup_address_id" value="{{ $o['id'] }}" x-model="pickupId" @checked($on)>
+                            <span class="sh-addr__text">
+                                <span class="sh-addr__name">{{ $o['label'] }}@if($o['default']) <x-ui.badge tone="good">Default</x-ui.badge>@endif</span>
+                                <span class="sh-addr__line">{{ collect([$text($o['pickup']['contact_name'] ?? ''), $phone($o['pickup']['contact_phone'] ?? '')])->filter()->implode(' · ') }}</span>
+                                <span class="sh-addr__line">{{ $addressLine($o['pickup']) }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </fieldset>
+            @endif
+            @if($pickupErrorKey !== null)
+                <x-ui.field-error :name="$pickupErrorKey" id="f-pickup-error" />
+            @endif
             <fieldset class="sh-fs sh-fs--group" x-show="show.handover" :disabled="!show.handover" {{ $off($show['handover']) }}>
                 <legend class="x-sr">Handover</legend>
                 <div class="sh-seg">
@@ -420,6 +388,27 @@
                     @endif
                 </div>
             </fieldset>
+            {{-- QuadX's pickup schedule, as cards like Packaging: nothing is ticked until one is chosen or the account has a Default schedule. --}}
+            @php($serviceNow = $config['service'])
+            @foreach($services as $acct => $options)
+                @continue($options === [])
+                @php($here = $acct === $accountId)
+                <fieldset class="sh-fs sh-fs--group{{ $errors->has('service') ? ' is-invalid' : '' }}" x-show="account === @js($acct)" :disabled="account !== @js($acct)" {{ $off($here) }} {!! $groupError('service', 'f-service-error') !!}>
+                    <legend class="fm-label">Schedule<span class="fm-req" aria-hidden="true">*</span><span class="x-sr">(required)</span></legend>
+                    <div class="sh-pack">
+                        @foreach($options as $o)
+                            <label class="sh-pack__opt">
+                                <input type="radio" class="sh-pack__input" name="service" value="{{ $o['value'] }}" x-model="service" @checked($here && $serviceNow === $o['value'])>
+                                <span class="sh-pack__label">{{ $o['label'] }}</span>
+                                <span class="sh-pack__tick" aria-hidden="true"><x-ui.icon name="check" size="14" /></span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @if($here)
+                        <x-ui.field-error name="service" id="f-service-error" />
+                    @endif
+                </fieldset>
+            @endforeach
             <fieldset class="sh-fs sh-grid" x-show="show.pickupDate" :disabled="!show.pickupDate" {{ $off($show['pickupDate']) }}>
                 <x-ui.field label="Pickup date" name="pickup_date" :required="true">
                     <x-ui.select id="f-pickup-date" name="pickup_date" x-model="pickupDate">
@@ -433,13 +422,28 @@
             </fieldset>
         </section>
 
-        <section class="x-panel sh-sec" aria-labelledby="sec-reference">
-            <h2 class="st-h" id="sec-reference">Order reference</h2>
-            <div class="sh-grid">
-                <x-ui.field label="Reference" name="client_reference">
-                    <x-ui.input id="f-client-reference" name="client_reference" class="x-mono" value="{{ $v('client_reference') }}" maxlength="64" autocomplete="off" />
+        <section class="x-panel sh-sec" aria-labelledby="sec-fee" x-show="show.shippingPayment || show.note" {{ $show['shippingPayment'] || $show['note'] ? '' : 'x-cloak' }}>
+            <h2 class="st-h" id="sec-fee">Shipping fee</h2>
+            @foreach(CourierFormFields::SHIPPING_PAYMENT as $payer => $choices)
+                <fieldset class="sh-fs sh-fs--group" x-show="courier === '{{ $payer }}'" :disabled="courier !== '{{ $payer }}'" {{ $off($courier === $payer) }}>
+                    <legend class="fm-label">Who pays shipping</legend>
+                    <div class="sh-seg{{ $errors->has('payment.shipping_payment') ? ' is-invalid' : '' }}" {!! $groupError('payment.shipping_payment', 'f-payment-shipping-payment-error') !!}>
+                        @foreach($choices as $value => $label)
+                            <label class="sh-seg__opt">
+                                <input type="radio" class="sh-seg__input" name="payment[shipping_payment]" value="{{ $value }}" x-model="shippingPayment" @checked($courier === $payer && $courierState['shippingPayment'] === $value)>
+                                <span class="sh-seg__tick" aria-hidden="true"><x-ui.icon name="check" size="14" /></span>
+                                <span>{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+            @endforeach
+            <x-ui.field-error name="payment.shipping_payment" />
+            <fieldset class="sh-fs" x-show="show.note" :disabled="!show.note" {{ $off($show['note']) }}>
+                <x-ui.field label="Delivery note" name="note">
+                    <x-ui.textarea class="sh-note" id="f-note" name="note" rows="2" :maxlength="CourierFormFields::NOTE_MAX" x-model="note" autocomplete="off" :value="$courierState['note']" />
                 </x-ui.field>
-            </div>
+            </fieldset>
         </section>
     </div>
 
@@ -456,10 +460,10 @@
                     </dd>
                 </div>
                 <div><dt>Item</dt><dd class="sh-sum__item" x-text="itemText">{{ trim($item) !== '' ? trim($item) : '—' }}</dd></div>
-                <div><dt>Packaging</dt><dd class="sh-sum__item" x-text="packagingText">{{ $packagingLabel ?? '—' }}</dd></div>
                 <div><dt>Value</dt><dd class="sh-num" x-text="total">{{ $total }}</dd></div>
                 <div><dt>Payment</dt><dd x-text="method === 'cod' ? 'COD' : 'Prepaid'">{{ $method === 'cod' ? 'COD' : 'Prepaid' }}</dd></div>
                 <div><dt>Insured</dt><dd x-text="insure ? 'Yes' : 'No'">{{ $insure ? 'Yes' : 'No' }}</dd></div>
+                <div><dt>Packaging</dt><dd class="sh-sum__item" x-text="packagingText">{{ $packagingLabel ?? '—' }}</dd></div>
             </dl>
             <div class="sh-summary__actions">
                 @if($editing)

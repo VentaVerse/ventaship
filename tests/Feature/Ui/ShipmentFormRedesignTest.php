@@ -110,7 +110,7 @@ class ShipmentFormRedesignTest extends TestCase
         $this->assertStringNotContainsString('Remove item', $html);
         $this->assertStringNotContainsString('Unit price', $html);
         $this->assertStringContainsString('name="value"', $html);
-        $this->assertMatchesRegularExpression('/sec-payment.*Value \(₱\).*COD.*Prepaid/s', $html);
+        $this->assertMatchesRegularExpression('/sec-order.*Value \(₱\).*Prepaid.*COD/s', $html);
     }
 
     public function test_the_item_is_required_and_at_most_255_characters(): void
