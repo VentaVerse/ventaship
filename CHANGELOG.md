@@ -4,6 +4,8 @@
 
 ### Updates
 
+- Any shipment can be deleted, booked or not, and whether you added it or your store sent it, from its page or several at once from the Shipments list. The courier keeps a live booking; Ventaship stops following it.
+- The courier cards on the Shipments page are the courier filter: click one to show only its shipments, click it again to show all. The Courier dropdown is gone.
 - SPX Add shipment now starts on Pick up, listed first, and "Drop off myself" is now "Drop off".
 - QuadX pickup schedule on Add shipment is now cards like Packaging, with no Default choice: the account's Default schedule is ticked, or nothing until one is chosen when none is set.
 - Prepaid is listed before COD.

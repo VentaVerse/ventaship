@@ -181,8 +181,10 @@ class ShipmentEditDeleteTest extends TestCase
 
         $this->get(route('shipments.edit', $s->public_id))->assertSessionHasErrors('shipment');
         $this->put(route('shipments.update', $s->public_id), $this->form())->assertSessionHasErrors('shipment');
-        $this->delete(route('shipments.destroy', $s->public_id))->assertSessionHasErrors('shipment');
         $this->assertNull($s->refresh()->recipient);
+        // Deleting needs no recipient: a purged shipment can still go.
+        $this->delete(route('shipments.destroy', $s->public_id))->assertRedirect(route('fulfillment'));
+        $this->assertSame(0, Shipment::query()->count());
     }
 
     public function test_delete_failed_manual_shipment(): void
@@ -206,19 +208,35 @@ class ShipmentEditDeleteTest extends TestCase
         $this->assertSame('REF-1', Shipment::query()->sole()->client_reference);
     }
 
-    public function test_delete_refused_for_booked_and_api(): void
+    public function test_any_shipment_can_be_deleted_booked_or_from_a_store(): void
     {
         $booked = Shipment::factory()->create(['source' => 'manual', 'state' => 'booked', 'courier_account_id' => $this->account->id]);
-        $api = Shipment::factory()->create(['source' => 'api', 'state' => 'draft', 'courier_account_id' => $this->account->id]);
+        $api = Shipment::factory()->create(['source' => 'api', 'state' => 'booked', 'courier_account_id' => $this->account->id]);
 
         foreach ([$booked, $api] as $s) {
+            $this->get(route('shipments.show', $s->public_id))->assertOk()->assertSee('sd-delete', false);
             $this->delete(route('shipments.destroy', $s->public_id))
-                ->assertRedirect(route('shipments.show', $s->public_id))
-                ->assertSessionHasErrors(['shipment' => 'Only unbooked manual shipments can be changed.']);
+                ->assertRedirect(route('fulfillment'))
+                ->assertSessionHas('status', 'Deleted');
         }
 
-        $this->assertSame(2, Shipment::query()->count());
-        $this->assertSame(0, AuditEntry::query()->where('action', 'shipment.deleted')->count());
+        $this->assertSame(0, Shipment::query()->count());
+        $this->assertSame(2, AuditEntry::query()->where('action', 'shipment.deleted')->count());
+    }
+
+    public function test_bulk_delete_removes_every_ticked_shipment(): void
+    {
+        $rows = collect(['draft', 'booked', 'delivered'])->map(fn ($state) => Shipment::factory()->create([
+            'source' => $state === 'booked' ? 'api' : 'manual', 'state' => $state, 'courier_account_id' => $this->account->id,
+        ]));
+        $kept = Shipment::factory()->create(['source' => 'manual', 'state' => 'booked', 'courier_account_id' => $this->account->id]);
+
+        $this->post(route('shipments.delete'), ['ids' => [...$rows->pluck('public_id'), 'shp_missing']])
+            ->assertRedirect()
+            ->assertSessionHas('status', '3 deleted');
+
+        $this->assertSame([$kept->id], Shipment::query()->pluck('id')->all());
+        $this->assertSame(3, AuditEntry::query()->where('action', 'shipment.deleted')->count());
     }
 
     public function test_delete_is_audited_without_pii(): void
@@ -232,7 +250,7 @@ class ShipmentEditDeleteTest extends TestCase
         $this->assertSame((string) auth()->id(), $audit->actor_id);
         $this->assertSame('shipment', $audit->subject_type);
         $this->assertSame($s->public_id, $audit->subject_id);
-        $this->assertSame(['courier_ref' => $s->courier_ref], $audit->changes);
+        $this->assertSame(['courier_ref' => $s->courier_ref, 'state' => 'failed'], $audit->changes);
         $this->assertStringNotContainsString('Juan', json_encode($audit->toArray()));
     }
 
@@ -292,22 +310,6 @@ class ShipmentEditDeleteTest extends TestCase
         } finally {
             $this->assertSame('queued', $s->refresh()->state);
         }
-    }
-
-    public function test_destroy_refused_when_state_flipped_after_guard(): void
-    {
-        $s = $this->failedManual();
-        Shipment::retrieved(function (Shipment $m) use ($s) {
-            static $done = false;
-            if (! $done && $m->id === $s->id) {
-                $done = true;
-                Shipment::query()->whereKey($s->id)->update(['state' => 'queued']);
-            }
-        });
-
-        $this->delete(route('shipments.destroy', $s->public_id))->assertSessionHasErrors('shipment');
-        $this->assertSame(1, Shipment::query()->count());
-        $this->assertSame(0, AuditEntry::query()->where('action', 'shipment.deleted')->count());
     }
 
     public function test_save_and_book_refused_saves_edits_and_shows_error(): void

@@ -116,7 +116,8 @@ class ShipmentShowTest extends TestCase
         $s = $this->ship('booked');
         $booked = $this->get(route('shipments.show', $s->public_id));
         $this->assertTrue($has($booked, 'sd-print') && $has($booked, 'sd-cancel'));
-        $this->assertFalse($has($booked, 'sd-edit') || $has($booked, 'sd-delete') || $has($booked, 'sd-book'));
+        $this->assertFalse($has($booked, 'sd-edit') || $has($booked, 'sd-book'));
+        $this->assertTrue($has($booked, 'sd-delete'), 'any shipment can be deleted');
         $booked->assertSee('Cancel shipment');
         $this->assertMatchesRegularExpression('#<form id="sd-cancel"[^>]*'.preg_quote(route('shipments.cancel'), '#').'.*?name="ids\[\]" value="'.$s->public_id.'"#s', $booked->getContent());
         $this->assertMatchesRegularExpression('#<form id="sd-labels"[^>]*'.preg_quote(route('shipments.labels'), '#').'.*?name="ids\[\]" value="'.$s->public_id.'"#s', $booked->getContent());
@@ -128,7 +129,8 @@ class ShipmentShowTest extends TestCase
         $d = $this->ship('draft', ['source' => 'api']);
         $draft = $this->get(route('shipments.show', $d->public_id));
         $this->assertTrue($has($draft, 'sd-book'));
-        $this->assertFalse($has($draft, 'sd-edit') || $has($draft, 'sd-delete') || $has($draft, 'sd-print') || $has($draft, 'sd-cancel'));
+        $this->assertFalse($has($draft, 'sd-edit') || $has($draft, 'sd-print') || $has($draft, 'sd-cancel'));
+        $this->assertTrue($has($draft, 'sd-delete'), 'a store\'s draft can be deleted too');
         $this->assertMatchesRegularExpression('#<form id="sd-book"[^>]*'.preg_quote(route('shipments.book'), '#').'.*?name="ids\[\]" value="'.$d->public_id.'"#s', $draft->getContent());
 
         $manualDraft = $this->get(route('shipments.show', $this->ship('draft', ['source' => 'manual'])->public_id));

@@ -11,7 +11,9 @@
 @endphp
 
 @if($account)
-    <article class="x-card fl-card fl-card--{{ $card['courier'] }}">
+    {{-- The card is the courier filter: it shows this account's shipments, and clicked again shows every courier. --}}
+    @php($on = ($filter ?? '') === $account->public_id)
+    <a class="x-card fl-card fl-card--{{ $card['courier'] }} fl-card--link{{ $on ? ' is-on' : '' }}" href="{{ route('fulfillment', array_filter(($scope ?? []) + ['view' => $view ?? null, 'account' => $on ? null : $account->public_id], fn ($v) => $v !== null && $v !== '')) }}" @if($on) aria-current="true" @endif>
         <x-courier-tile :courier="$card['courier']" :logo="true" />
         <div class="fl-card__title">
             <h2 class="fl-card__name">{{ $courierName }}</h2>
@@ -26,7 +28,7 @@
         @if($codUnpaid)
             <div class="fl-stat fl-stat--cod"><strong class="x-num">{{ Money::peso($card['cod_unpaid']) }}</strong><span>COD unpaid</span></div>
         @endif
-    </article>
+    </a>
 @else
     <article class="x-card fl-card fl-card--off">
         <x-courier-tile :courier="$card['courier']" :logo="true" />

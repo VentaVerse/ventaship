@@ -23,6 +23,7 @@ use App\Shipments\BookingRefused;
 use App\Shipments\CourierFormFields;
 use App\Shipments\ItemsText;
 use App\Shipments\ShipmentCreator;
+use App\Shipments\ShipmentDeleter;
 use App\Support\Money;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
@@ -33,7 +34,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
@@ -104,45 +104,10 @@ class ShipmentsController extends Controller
         }, $shipment);
     }
 
-    public function destroy(Request $request, Shipment $shipment): RedirectResponse
+    /** Any shipment can be deleted (ShipmentDeleter); one already gone lands on the list all the same. */
+    public function destroy(Request $request, Shipment $shipment, ShipmentDeleter $deleter): RedirectResponse
     {
-        if (! $shipment->isEditable()) {
-            return $this->refused($shipment);
-        }
-
-        $courierRef = $shipment->courier_ref;
-        $paths = [];
-        $deleted = DB::transaction(function () use ($shipment, $request, $courierRef, &$paths) {
-            $s = Shipment::query()->whereKey($shipment->getKey())->lockForUpdate()->first();
-            if ($s === null || ! $s->isEditable()) {
-                return false;
-            }
-
-            $paths = $s->labels()->pluck('path')->all();
-            $s->events()->delete();
-            $s->labels()->delete();
-            $s->delete();
-
-            AuditEntry::query()->create([
-                'actor_type' => 'admin',
-                'actor_id' => (string) $request->user()->getAuthIdentifier(),
-                'ip' => $request->ip(),
-                'action' => 'shipment.deleted',
-                'subject_type' => 'shipment',
-                'subject_id' => $shipment->public_id,
-                'changes' => ['courier_ref' => $courierRef],
-                'created_at' => now(),
-            ]);
-
-            return true;
-        });
-
-        if (! $deleted) {
-            return $this->refused($shipment);
-        }
-
-        // Stored waybill files go once the rows are gone; a missing file is fine.
-        Storage::disk('local')->delete($paths);
+        $deleter->delete($shipment, (string) $request->user()->getAuthIdentifier(), $request->ip());
 
         return redirect()->route('fulfillment')->with('status', 'Deleted');
     }

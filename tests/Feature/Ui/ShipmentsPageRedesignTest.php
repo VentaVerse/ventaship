@@ -402,13 +402,18 @@ class ShipmentsPageRedesignTest extends TestCase
         $this->get('/shipments')->assertOk()->assertSeeText('No shipments')->assertDontSeeText('Clear filters');
     }
 
-    public function test_courier_option_does_not_repeat_the_name(): void
+    public function test_courier_cards_are_the_courier_filter(): void
     {
-        CourierAccount::factory()->create(['courier' => 'spx', 'label' => 'Main shop']);
+        $spx = CourierAccount::factory()->create(['courier' => 'spx', 'label' => 'Main shop', 'status' => 'active']);
 
-        $this->get('/shipments')->assertOk()
-            ->assertDontSeeText('QuadX · QuadX')
-            ->assertSeeText('SPX · Main shop');
+        $html = $this->get('/shipments')->assertOk()->getContent();
+        $this->assertStringNotContainsString('All couriers', $html);
+        $this->assertMatchesRegularExpression('#<a class="[^"]*fl-card--link[^"]*" href="[^"]*account='.$spx->public_id.'"#', $html);
+
+        // Filtered: that card is on and links back to every courier; a search keeps the filter.
+        $html = $this->get('/shipments?view=active&account='.$spx->public_id)->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#<a class="[^"]*fl-card--spx fl-card--link is-on" href="[^"]*/shipments\?view=active"\s+aria-current="true"#', $html);
+        $this->assertStringContainsString('<input type="hidden" name="account" value="'.$spx->public_id.'">', $html);
     }
 
     public function test_csv_import_source_option_is_gone(): void

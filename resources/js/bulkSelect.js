@@ -92,6 +92,22 @@ export function bulkSelect(config) {
             });
         },
 
+        /** Delete applies to every ticked row: any shipment can be deleted. */
+        confirmDelete() {
+            const ids = this.boxes().map((box) => box.value);
+            if (ids.length === 0 || !this.fill(config.delete, ids)) {
+                return;
+            }
+            const many = ids.length === 1 ? 'shipment' : 'shipments';
+            this.$dispatch('confirm', {
+                title: `Delete ${ids.length} ${many}?`,
+                confirm: ids.length === 1 ? 'Delete shipment' : 'Delete shipments',
+                dismiss: ids.length === 1 ? 'Keep shipment' : 'Keep shipments',
+                form: 'bulk-run',
+                tone: 'danger',
+            });
+        },
+
         async print() {
             const ids = this.ids('printable');
             if (ids.length === 0 || this.busy || !config.labels) {

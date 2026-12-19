@@ -23,6 +23,7 @@
         'labels' => route('shipments.labels'),
         'book' => route('shipments.book'),
         'cancel' => route('shipments.cancel'),
+        'delete' => route('shipments.delete'),
     ] : [];
     $searchLabel = 'Name, order ref or tracking number';
 @endphp
@@ -43,7 +44,7 @@
 
 <div class="fl-grid">
     @foreach($cards as $card)
-        @include('fulfillment._card', ['card' => $card])
+        @include('fulfillment._card', ['card' => $card, 'filter' => $account, 'scope' => array_diff_key($scope, ['account' => 1]), 'view' => $view])
     @endforeach
 </div>
 
@@ -62,13 +63,9 @@
             <input type="search" name="q" value="{{ $q }}" maxlength="100" class="x-input fl-search__input" placeholder="{{ $searchLabel }}" aria-label="{{ $searchLabel }}" autocomplete="off" enterkeyhint="search">
         </div>
 
-        <x-ui.select wrapClass="fl-filters__select" name="account" aria-label="Courier" @change="$refs.filters.requestSubmit()">
-            <option value="">All couriers</option>
-            @foreach($accounts as $a)
-                @php $courierName = Couriers::name($a->courier); @endphp
-                <option value="{{ $a->public_id }}" @selected($account === $a->public_id)>{{ strcasecmp(trim((string) $a->label), $courierName) === 0 ? $courierName : $courierName.' · '.$a->label }}</option>
-            @endforeach
-        </x-ui.select>
+        @if($account !== '')
+            <input type="hidden" name="account" value="{{ $account }}">
+        @endif
 
         <x-ui.select wrapClass="fl-filters__select" name="source" aria-label="Source" @change="$refs.filters.requestSubmit()">
             <option value="">All sources</option>
@@ -95,6 +92,7 @@
                 <x-ui.button size="sm" type="submit" :formaction="route('shipments.labels')" formtarget="_blank" x-bind:disabled="n.printable === 0 || busy" @click.prevent="print()"><span x-text="label('Print waybills', n.printable)">Print waybills</span></x-ui.button>
                 <x-ui.button size="sm" type="submit" :formaction="route('shipments.book')" x-bind:disabled="n.bookable === 0" @click.prevent="run('bookable', 'book')"><span x-text="label('Book', n.bookable)">Book</span></x-ui.button>
                 <x-ui.button size="sm" type="submit" :formaction="route('shipments.cancel')" x-bind:disabled="n.cancellable === 0" @click.prevent="confirmCancel()"><span x-text="label('Cancel shipments', n.cancellable)">Cancel shipments</span></x-ui.button>
+                <x-ui.button size="sm" variant="danger-outline" type="submit" :formaction="route('shipments.delete')" @click.prevent="confirmDelete()"><span x-text="label('Delete', count)">Delete</span></x-ui.button>
                 <x-ui.button size="sm" @click="clear()">Deselect</x-ui.button>
             </div>
             <div class="fl-alert" role="alert" x-show="printError" x-cloak>

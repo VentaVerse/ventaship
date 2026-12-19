@@ -13,6 +13,7 @@ use App\Shipments\BookingOutcomes;
 use App\Shipments\Canceller;
 use App\Shipments\LabelBundle;
 use App\Shipments\ShipmentCreator;
+use App\Shipments\ShipmentDeleter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -200,6 +201,26 @@ class ShipmentActionsController extends Controller
         }
 
         return back()->with('status', "{$done} cancelled".($refused > 0 ? " · {$refused} not cancellable" : ''))->withErrors($errors);
+    }
+
+    /** The list's bulk Delete: every ticked shipment, whatever its state or source (ShipmentDeleter). */
+    public function delete(Request $request, ShipmentDeleter $deleter): RedirectResponse
+    {
+        [$shipments] = $this->requested($request);
+        $admin = (string) $request->user()->getAuthIdentifier();
+        $done = 0;
+        $errors = [];
+
+        foreach ($shipments as $s) {
+            try {
+                $deleter->delete($s, $admin, $request->ip()) && $done++;
+            } catch (Throwable $e) {
+                $this->logRowError('Delete', $s, $e);
+                $errors[] = ($s->courier_ref ?: $s->public_id).': '.self::ROW_ERROR;
+            }
+        }
+
+        return back()->with('status', "{$done} deleted")->withErrors($errors);
     }
 
     public function labels(Request $request, LabelBundle $bundles): Response|RedirectResponse|JsonResponse

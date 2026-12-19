@@ -333,7 +333,8 @@ final class ShipmentDetail
             // An SPX booking still Pending Pickup, with SPX 1.7 updates left.
             'edit_booking' => SpxBookingEdits::allowed($s) && Route::has('shipments.booking.edit'),
             'edit' => $editable && Route::has('shipments.edit'),
-            'delete' => $editable && Route::has('shipments.destroy'),
+            // Any shipment, booked or not, from the form or a store (owner decision 2026-12-20).
+            'delete' => Route::has('shipments.destroy'),
             'book' => $s->state === 'draft' && Route::has('shipments.book'),
             // A failed manual shipment the form can edit is fixed and booked from there.
             'retry' => self::retryable($s) && ! $editable && Route::has('shipments.retry'),

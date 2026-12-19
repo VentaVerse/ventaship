@@ -8,7 +8,6 @@ use App\Fulfillment\Views;
 use App\Fulfillment\ShipmentList;
 use App\Http\Controllers\Controller;
 use App\Models\ClientApp;
-use App\Models\CourierAccount;
 use App\Models\Shipment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,7 +34,6 @@ class FulfillmentController extends Controller
             'source' => $filters['source'] ?? '',
             'q' => $filters['q'] ?? '',
             'chips' => CourierCards::chips($cards),
-            'accounts' => CourierAccount::query()->orderBy('courier')->orderBy('label')->get(['public_id', 'courier', 'label']),
             'apps' => ClientApp::query()->orderBy('name')->get(['public_id', 'name']),
         ]);
     }
