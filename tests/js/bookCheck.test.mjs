@@ -51,9 +51,9 @@ test('the summary for an SPX pickup with COD', () => {
 });
 
 test('the summary leaves out what does not apply', () => {
-    const rows = bookingSummary({ ...spx, handover: 'dropoff', handoverLabel: 'Drop off myself', cod: false });
+    const rows = bookingSummary({ ...spx, handover: 'dropoff', handoverLabel: 'Drop off', cod: false });
     assert.deepEqual(rows.map((r) => r[0]), ['Courier', 'To', 'Parcel', 'Shipping fee']);
-    assert.equal(rows[0][1], 'SPX · Drop off myself');
+    assert.equal(rows[0][1], 'SPX · Drop off');
 
     const lbc = bookingSummary({ ...spx, courier: 'lbc', courierName: 'LBC', handover: 'pickup', payerLabel: '', toPlace: '', cod: false });
     assert.deepEqual(lbc, [['Courier', 'LBC'], ['To', 'Juan Dela Cruz'], ['Parcel', 'Small · 1 kg · 25 × 20 × 10 cm']]);

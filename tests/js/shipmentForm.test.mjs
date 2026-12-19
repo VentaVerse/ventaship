@@ -74,7 +74,7 @@ test('switching courier clears the other courier\'s choices', async () => {
 
     assert.deepEqual(courierReset('spx', { parcel: null, firstDate: '2026-11-16' }), {
         parcel: '', length: '', width: '', height: '', sizeOpen: false, shippingPayment: 'sender_pay',
-        category: 'General merchandise', handover: 'dropoff', slot: '', slots: [], slotState: 'idle', pickupDate: '2026-11-16',
+        category: 'General merchandise', handover: 'pickup', slot: '', slots: [], slotState: 'idle', pickupDate: '2026-11-16',
     });
     assert.equal(courierReset('quadx', { parcel: 'medium-pouch', firstDate: '' }).parcel, 'medium-pouch');
     assert.equal(courierReset('quadx', { parcel: null, firstDate: '' }).shippingPayment, 'cash');

@@ -45,7 +45,7 @@ final class SpxRefusals
         10021 => ['Too far for SPX', 'The delivery address is too far from the pickup address.'],
         10022 => ['Too close for SPX', 'The delivery address is too close to the pickup address.'],
         10023 => ["SPX doesn't serve this route", 'Check the pickup and delivery addresses.'],
-        10024 => ['Pickup not available', 'Choose Drop off myself.'],
+        10024 => ['Pickup not available', 'Choose Drop off.'],
         10025 => ["SPX doesn't pick up here", 'Check the pickup address.'],
         10026 => ["SPX doesn't deliver here", 'Check the delivery address.'],
         10027 => ['Pickup postcode not valid', 'Check the pickup address.'],

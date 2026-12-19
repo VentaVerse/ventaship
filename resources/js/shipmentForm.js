@@ -69,7 +69,7 @@ export function courierReset(courier, { parcel, firstDate }) {
         sizeOpen: false,
         shippingPayment: SHIPPING_PAYMENT_DEFAULT[courier] ?? '',
         category: DEFAULT_CATEGORY,
-        handover: 'dropoff',
+        handover: 'pickup',
         slot: '',
         slots: [],
         slotState: 'idle',

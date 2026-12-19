@@ -33,7 +33,10 @@ final class CourierFormFields
         'spx' => ['sender_pay' => 'I pay', 'receiver_pay' => 'Receiver pays'],
     ];
 
-    public const HANDOVER = ['dropoff' => 'Drop off myself', 'pickup' => 'Pick up'];
+    /** SPX handover choices, in the order shown. */
+    public const HANDOVER = ['pickup' => 'Pick up', 'dropoff' => 'Drop off'];
+
+    public const DEFAULT_HANDOVER = 'pickup';
 
     public const DEFAULT_CATEGORY = 'General merchandise';
 

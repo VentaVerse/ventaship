@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 (unreleased)
+
+### Updates
+
+- SPX Add shipment now starts on Pick up, listed first, and "Drop off myself" is now "Drop off".
+
 ## 1.5.0 (2026-12-20)
 
 ### New features

@@ -126,7 +126,7 @@ class ShipmentCourierFieldsTest extends TestCase
         $this->assertStringContainsString('name="payment[shipping_payment]"', $html);
         $this->assertStringContainsString('name="pickup_date"', $html);
         $this->assertStringContainsString('name="note"', $html);
-        foreach (['Cash at pickup', 'Deduct from remittance', 'I pay', 'Receiver pays', 'Drop off myself', 'Pick up', 'Pickup time', 'Delivery note', 'Item category'] as $text) {
+        foreach (['Cash at pickup', 'Deduct from remittance', 'I pay', 'Receiver pays', 'Drop off', 'Pick up', 'Pickup time', 'Delivery note', 'Item category'] as $text) {
             $this->assertStringContainsString($text, $html, $text);
         }
         $this->assertStringNotContainsString('Load times', $html);

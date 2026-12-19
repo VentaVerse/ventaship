@@ -165,7 +165,7 @@ class ShipmentFormRequest extends FormRequest
             $input['note'] = null;
         }
         if ($courier === 'spx') {
-            $input['handover'] = self::blank($input['handover'] ?? null) ? 'dropoff' : $input['handover'];
+            $input['handover'] = self::blank($input['handover'] ?? null) ? CourierFormFields::DEFAULT_HANDOVER : $input['handover'];
             if (in_array($input['handover'], ['pickup', 'dropoff'], true)) {
                 $input['method'] = $input['handover'];
             }

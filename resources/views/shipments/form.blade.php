@@ -83,7 +83,7 @@
         'sizeOpen' => $sizeOpen,
         'shippingPayment' => $str('payment.shipping_payment') ?: (string) CourierFormFields::defaultShippingPayment($courier),
         'category' => in_array($str('parcel.category'), CourierFormFields::categories(), true) ? $str('parcel.category') : CourierFormFields::DEFAULT_CATEGORY,
-        'handover' => $str('handover') === 'pickup' ? 'pickup' : 'dropoff',
+        'handover' => array_key_exists($str('handover'), CourierFormFields::HANDOVER) ? $str('handover') : CourierFormFields::DEFAULT_HANDOVER,
         'slot' => $slot,
         'slots' => is_numeric($slotTime) ? [['value' => $slot, 'label' => \Carbon\Carbon::createFromTimestamp((int) $slotTime)->timezone(config('app.timezone'))->format('D, M d')]] : [],
         'slotState' => is_numeric($slotTime) ? 'ready' : 'idle',
